@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// 菜品分类
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  dishes Dish[]
+}
+
+/// 菜品
+model Dish {
+  id          Int      @id @default(autoincrement())
+  name        String
+  price       Float
+  image            String?
+  imageUrl         String?
+  aiImageCacheUrl  String?
+  aiImageQuery     String?
+  categoryId  Int
+  stock       Int      @default(0)
+  isAvailable Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt @default(now())
+
+  category   Category   @relation(fields: [categoryId], references: [id])
+  orderItems OrderItem[]
+}
+
+/// 订单
+model Order {
+  id          Int       @id @default(autoincrement())
+  pickupNo    String    @unique
+  deviceId    String
+  status      String    @default("preparing")
+  totalAmount Float
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  items OrderItem[]
+}
+
+/// 订单明细
+model OrderItem {
+  id       Int    @id @default(autoincrement())
+  orderId  Int
+  dishId   Int
+  dishName String
+  price    Float
+  quantity Int
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dish  Dish  @relation(fields: [dishId], references: [id])
+}
